@@ -1,0 +1,32 @@
+.scene-film { background: var(--color-lake); color: var(--color-mist); }
+[data-live] .scene-film { height: 240svh; }
+.film { position: relative; padding: 5rem 0 2rem; }
+[data-live] .film { height: 100%; padding: 0; }
+.film-window { position: relative; min-height: 78svh; overflow: hidden; }
+[data-live] .film-window { position: absolute; inset: 0 0 5rem; min-height: 0; will-change: transform; }
+.film-window img { object-fit: cover; }
+.film-window::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(4 32 39 / 0.86), rgb(4 32 39 / 0.1) 62%); pointer-events: none; }
+.film-window:has(iframe)::after { content: none; }
+.film-window iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+/* The thread the shuttle runs on, taken up as the window opens. */
+.film-thread { display: none; }
+[data-live] .film-thread { display: block; position: absolute; left: 0; right: 0; top: calc((100% - 5rem) / 2); height: 3px; background: repeating-linear-gradient(100deg, #f3d58c 0 3px, #b98a34 3px 6px); opacity: calc(1 - var(--open, 0)); }
+.film-words { position: absolute; inset: auto var(--gutter) clamp(1.5rem, 6svh, 4rem); z-index: 1; }
+[data-live] .scene-film:not([data-open]) .film-words { visibility: hidden; }
+[data-live] .film-words h2 { transform: scaleX(0.72); transform-origin: 0 50%; transition: transform 1s var(--ease-silk); }
+[data-live] .scene-film[data-open] .film-words h2 { transform: none; }
+.film-words p { max-width: 42ch; margin-top: 0.9rem; }
+.film-words button { display: inline-flex; align-items: center; gap: 1rem; min-height: 56px; margin-top: 1.2rem; font-size: 1.375rem; font-weight: 600; cursor: pointer; }
+.film-words svg { width: 108px; fill: var(--color-rani); transition: transform 0.6s var(--ease-silk); }
+.film-words button:hover svg { transform: translateX(10px); }
+.film-words button:active svg { transform: scale(0.96); }
+.film-triangle { fill: var(--color-mist); }
+.film-credit { padding: 1rem var(--gutter); font-size: 0.9375rem; line-height: 1.35; }
+[data-live] .film-credit { position: absolute; inset: auto 0 0; height: 5rem; display: block; align-content: center; padding-block: 0; }
+.film-credit a { display: inline-block; padding: 0.6rem 0; text-decoration: underline; text-underline-offset: 0.25em; }
+@media (max-width: 767px) {
+  [data-live] .film-window { bottom: 8.5rem; }
+  [data-live] .film-credit { height: 8.5rem; }
+  [data-live] .film-thread { top: calc((100% - 8.5rem) / 2); }
+  .film-window:has(iframe) iframe { height: auto; aspect-ratio: 16 / 9; inset: 50% 0 auto; transform: translateY(-50%); }
+}

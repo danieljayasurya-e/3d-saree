@@ -1,0 +1,26 @@
+/* The page closes on the end of the saree, hung up so it can be held. The silk itself is drawn by the canvas between these two layers. */
+.finale { position: relative; }
+.finale-still { width: 100%; height: auto; }
+[data-live] .scene-finale { height: 270svh; }
+[data-live] .scene-finale .scene-back { overflow: hidden; display: grid; place-items: center; }
+/* Vertical swipes still scroll the page; anything sideways takes hold of the silk. */
+[data-live] .finale { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+[data-live] .finale[data-held] { cursor: grabbing; }
+
+/* What the silk was hiding. */
+.finale-mark { margin-bottom: 26svh; font-size: min(27vw, 46svh); line-height: 1; transition: opacity 0.6s, transform 0.9s var(--ease-silk); }
+.finale-mark[data-covered] { opacity: 0; transform: scale(0.94); }
+
+.finale-weaves { display: flex; justify-content: center; flex-wrap: wrap; column-gap: clamp(0.5rem, 2.4vw, 2.5rem); }
+.finale-weaves label { position: relative; display: grid; place-items: center; min-height: 52px; padding: 0 0.5rem; cursor: pointer; }
+.finale-weaves input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.finale-weaves span { font-size: clamp(1.35rem, 2.5vw, 2.3rem); line-height: 1.1; font-weight: 500; font-stretch: 80%; letter-spacing: -0.02em; opacity: 0.72; transition: font-stretch 0.5s var(--ease-silk), opacity 0.3s; }
+.finale-weaves :is(label:hover span, :checked + *) { opacity: 1; }
+.finale-weaves :checked + span { font-stretch: 116%; opacity: 1; }
+.finale-weaves label:active span { scale: 0.96; }
+.finale-weaves :focus-visible + span { outline: 3px solid currentColor; outline-offset: 6px; border-radius: 2px; }
+.finale-hint { text-align: center; text-wrap: balance; padding: 0.35rem var(--gutter) 0; }
+.finale .footer-row { align-items: center; padding-top: 1rem; }
+@media (max-width: 767px) {
+  .finale .footer-row { row-gap: 0.25rem; padding-bottom: 1.25rem; }
+}

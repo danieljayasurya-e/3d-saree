@@ -1,0 +1,38 @@
+/* The weaver: his photograph hangs as loose thread and is woven into a picture. */
+.scene-maker { background: var(--color-lake); color: var(--color-mist); }
+[data-live] .scene-maker { height: 380svh; }
+.maker-photo { position: relative; height: 70svh; overflow: hidden; }
+[data-live] .maker-photo { height: 100%; }
+.maker-photo img { object-fit: cover; object-position: 62% 50%; }
+.maker-warp { position: absolute; inset: 0; }
+/* Keeps the words and the header readable; the weaver himself stays clear of it. */
+[data-live] .maker-photo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 82% 78% at 0 100%, rgb(4 34 42 / 0.95), rgb(4 34 42 / 0.8) 52%, transparent), linear-gradient(to bottom, rgb(6 48 58 / 0.62), transparent 17%); }
+
+.maker-statement { padding: 5rem var(--gutter); max-width: 24ch; font-size: clamp(2rem, 4.4vw, 4.75rem); line-height: 1.06; font-weight: 500; letter-spacing: -0.028em; font-stretch: 104%; box-sizing: content-box; }
+.maker-front { height: 100%; }
+[data-live] .maker-front { touch-action: pan-y; }
+[data-live] .maker-statement { position: absolute; bottom: clamp(1.5rem, 6svh, 4rem); padding-block: 0; pointer-events: none; user-select: none; }
+.maker-word { --close: 1.15; display: inline-block; }
+/* Each word shows through upright threads that widen until they touch; the second layer then closes the seams. */
+[data-live] .maker-word { padding: 0.12em 0.1em; margin: -0.12em -0.1em; mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--close) * 0.085em), transparent calc(var(--close) * 0.085em + 0.4px) 0.085em), linear-gradient(rgb(0 0 0 / calc((var(--close) - 0.95) * 8)) 0 0); }
+.maker-word > span { display: inline-block; }
+[data-set="loose"] { font-weight: 300; letter-spacing: 0.055em; }
+[data-set="tight"] { font-weight: 650; letter-spacing: -0.035em; word-spacing: 0.1em; }
+[data-live] [data-set="loose"] .maker-word { padding-block: 0.3em; margin-block: -0.3em; }
+[data-live] [data-set="loose"] .maker-word > span { transform-origin: 50% -0.6em; animation: maker-sway 2.9s calc(var(--i) * -0.41s) ease-in-out infinite alternate; }
+@keyframes maker-sway { from { transform: translateY(-0.05em) rotate(-3deg); } to { transform: translateY(0.07em) rotate(3deg); } }
+
+/* The grip rides on the reed's beam, which the picture draws. */
+.maker-reed { position: absolute; right: var(--gutter); bottom: 0; display: grid; place-items: center; min-width: 11.5rem; height: 64px; margin-bottom: -44px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.maker-reed[data-held] { cursor: grabbing; }
+.maker-reed:focus-visible { outline: none; }
+.maker-grip { display: grid; place-items: center; width: 100%; height: 52px; padding: 0 1.25rem; border-radius: 26px; background: var(--color-mist); color: var(--color-ink); font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 1px 0 #fff inset, 0 -3px 0 rgb(10 35 41 / 0.16) inset, 0 10px 24px rgb(2 20 26 / 0.45); transition: transform 0.25s var(--ease-silk), background 0.25s, color 0.25s; }
+.maker-reed:hover .maker-grip { background: var(--color-rani); color: var(--color-mist); }
+.maker-reed[data-held] .maker-grip { transform: scale(0.96); background: var(--color-rani); color: var(--color-mist); }
+.maker-reed:focus-visible .maker-grip { outline: 3px solid var(--color-mist); outline-offset: 5px; }
+
+@media (max-width: 767px) {
+  /* Over the wall, clear of his face. */
+  .maker-reed { right: auto; left: var(--gutter); }
+  [data-live] .maker-photo::after { background: linear-gradient(to top, rgb(4 34 42 / 0.93) 24%, rgb(4 34 42 / 0.7) 36%, transparent 50%), linear-gradient(to bottom, rgb(6 48 58 / 0.62), transparent 17%); }
+}

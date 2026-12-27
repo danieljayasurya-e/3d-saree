@@ -1,0 +1,371 @@
+@import "tailwindcss";
+
+@theme {
+  --color-peacock: #0b4f5c;
+  --color-lake: #06303a;
+  --color-rani: #b3125f;
+  --color-mist: #e6efee;
+  --color-ink: #0a2329;
+  --font-sans: var(--font-anek), system-ui, sans-serif;
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Zari is a thread, not an interface colour: only the cloth and the loader's thread use it. */
+:root {
+  --zari: #d9ae52;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --tone-start: var(--color-mist);
+  --tone-middle: var(--color-mist);
+  --tone-end: var(--color-mist);
+}
+/* The try-on studio, which the visitor can switch to lamplight. */
+:root { --studio: #f295b1; --studio-text: var(--color-ink); }
+:root:has(.tryon[data-lamp]) { --studio: #48243f; --studio-text: var(--color-mist); }
+:root[data-tone-start="studio"] { --tone-start: var(--studio-text); }
+:root[data-tone-middle="studio"] { --tone-middle: var(--studio-text); }
+:root[data-tone-end="studio"] { --tone-end: var(--studio-text); }
+:root[data-tone-start="ink"] { --tone-start: var(--color-ink); }
+:root[data-tone-middle="ink"] { --tone-middle: var(--color-ink); }
+:root[data-tone-end="ink"] { --tone-end: var(--color-ink); }
+
+body {
+  background: var(--color-mist);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+:focus-visible { outline: 3px solid currentColor; outline-offset: 5px; border-radius: 2px; }
+::selection { background: var(--color-rani); color: var(--color-mist); }
+
+/* Header ------------------------------------------------------------------ */
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  padding: 1.6rem var(--gutter);
+  color: var(--tone-end);
+  transition: transform 0.5s var(--ease-silk), padding 0.5s var(--ease-silk), color 0.4s;
+}
+[data-live] .header { position: fixed; }
+.header[data-compact] { padding-block: 0.9rem; }
+.header[data-hidden]:not(:focus-within) { transform: translateY(-110%); }
+.header a, .header button { min-height: 44px; display: inline-flex; align-items: center; }
+.brand { color: var(--tone-start); transition: color 0.4s; gap: 0.7rem; margin-right: auto; font-size: 1.6rem; font-weight: 600; font-stretch: 112%; letter-spacing: -0.02em; }
+.brand-mark { font-family: var(--font-mark); font-weight: 500; font-size: 1.35rem; }
+.header-links { color: var(--tone-middle); transition: color 0.4s; display: none; gap: 2.25rem; }
+.header-links a, .menu-open { background: linear-gradient(currentColor, currentColor) 0 72% / 0 2px no-repeat; transition: background-size 0.4s var(--ease-silk); }
+.header-links a:hover, .menu-open:hover { background-size: 100% 2px; }
+.menu-open, .menu-close { cursor: pointer; font-weight: 500; }
+
+/* Menu -------------------------------------------------------------------- */
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  background: none;
+  color: var(--color-mist);
+}
+.menu::backdrop { background: rgb(6 48 58 / 0.45); }
+.menu-sheet { position: absolute; inset: 0; will-change: transform; }
+.menu-panel { display: flex; flex-direction: column; justify-content: space-between; padding: 1.6rem var(--gutter) 2.5rem; background: var(--color-lake); overflow-y: auto; }
+.menu-close { align-self: flex-end; min-height: 44px; }
+.menu-panel li { overflow: hidden; }
+.menu-panel li a { display: block; width: fit-content; }
+.menu-word { display: block; transform-origin: 0 100%; font-size: clamp(3.25rem, 12vw, 10.5rem); line-height: 1.05; font-weight: 500; font-stretch: 100%; letter-spacing: -0.035em; transition: font-stretch 0.5s var(--ease-silk), color 0.3s; }
+.menu-panel li a:hover .menu-word, .menu-panel li a:focus-visible .menu-word { font-stretch: 125%; color: #ff9ccb; }
+.menu-panel li a:focus-visible { outline-offset: -4px; }
+.menu-note { max-width: 34ch; }
+
+/* Shared ------------------------------------------------------------------ */
+h2 { font-size: clamp(2.4rem, 5.4vw, 5.75rem); line-height: 0.96; font-weight: 500; font-stretch: 108%; letter-spacing: -0.035em; text-wrap: balance; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 1.75rem; border-radius: 2px; background: var(--color-mist); color: var(--color-ink); font-weight: 600; cursor: pointer; transition: background 0.3s, color 0.3s; }
+.button:hover { background: var(--color-rani); color: var(--color-mist); }
+.shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgb(6 48 58 / 0.68), transparent 18%), radial-gradient(ellipse 85% 75% at 12% 100%, rgb(6 48 58 / 0.86), transparent); }
+
+/* Scenes ------------------------------------------------------------------
+   The base is the still page: every step visible, images in place of 3D.
+   [data-live] pins each scene and hangs the moving silk between its layers. */
+.scene { position: relative; scroll-margin-top: 0; }
+.scene:focus { outline: none; }
+.scene-front { position: relative; }
+.still-image { position: relative; height: 56svh; margin-top: 1.5rem; background: var(--color-peacock); }
+.still-image img { object-fit: cover; }
+/* As tall as the screen gets, so a phone's address bar never resizes the cloth. */
+.silk-stage { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: 10; }
+/* The 3D library turns pointer events back on inside its own wrapper. */
+.silk-stage, .silk-stage * { pointer-events: none !important; }
+
+[data-live] .scene { display: grid; }
+[data-live] .scene-front, [data-live] .scene-back { grid-area: 1 / 1; position: sticky; top: 0; height: 100svh; overflow: hidden; }
+[data-live] .scene-back { z-index: 0; }
+[data-live] .scene-front { z-index: 20; }
+/* The front layer must not block what can be pressed behind it once its own content has gone. */
+[data-live] .scene-hero .scene-front { pointer-events: none; }
+[data-live] .hero-title { pointer-events: auto; }
+[data-live] .still-image { display: none; }
+[data-live] .scene-hero { height: 320svh; }
+[data-live] .scene-weaves { height: 520svh; }
+[data-live] .scene-anatomy { height: 420svh; }
+[data-live] .scene-craft { height: 460svh; }
+
+/* Hero -------------------------------------------------------------------- */
+.scene-hero .scene-front { height: 100svh; }
+.hero-still { position: absolute; inset: 0; background: var(--still) 50% / cover, var(--color-peacock); }
+[data-live] .hero-still { display: none; }
+/* Each swatch is a scrap of the cloth: warp threads down, weft threads across. */
+.colourways { margin-top: 1.25rem; }
+.colourways legend { margin-bottom: 0.6rem; font-weight: 600; }
+.colourways > div { display: flex; gap: 0.5rem; }
+.colourways label { position: relative; flex: 0 1 46px; aspect-ratio: 1; cursor: pointer; }
+.colourways input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.colourways span { position: absolute; inset: 0; pointer-events: none; border-radius: 2px; background: linear-gradient(to top, var(--zari) 5px, transparent 5px), repeating-linear-gradient(90deg, var(--warp) 0 3px, transparent 3px 6px), repeating-linear-gradient(0deg, var(--weft) 0 3px, var(--warp) 3px 4px); transition: transform 0.45s var(--ease-silk), box-shadow 0.3s; }
+.colourways label:hover span { transform: translateY(-4px); }
+.colourways input:checked + span { transform: translateY(-6px); box-shadow: 0 0 0 2px var(--color-lake), 0 0 0 4px var(--color-mist); }
+.colourways input:focus-visible + span { box-shadow: 0 0 0 2px var(--color-lake), 0 0 0 5px #fff; }
+.hero-anchor { position: absolute; top: 100svh; }
+[data-live] .hero-anchor { top: auto; bottom: 100svh; }
+.hero-title { position: absolute; inset: auto var(--gutter) clamp(2rem, 6svh, 4rem); color: var(--color-mist); }
+.hero-title h1 { font-size: clamp(3.6rem, 12.4vw, 13rem); line-height: 0.86; font-weight: 500; font-stretch: 108%; letter-spacing: -0.045em; margin-bottom: 0.28em; }
+.hero-title h1 > span { display: block; }
+.hero-title p { max-width: 36ch; font-size: clamp(1.125rem, 1.5vw, 1.4rem); line-height: 1.4; }
+.hero-title .button { margin-top: 1.5rem; }
+.hero-worn { position: relative; min-height: 100svh; }
+.hero-photo { position: relative; height: 47svh; overflow: hidden; }
+.hero-photo img { object-fit: cover; object-position: 50% 14%; }
+/* The gathered silk's shadow on the photo. */
+[data-live] .hero-photo::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 34%; background: linear-gradient(to right, transparent, rgb(60 6 34 / 0.42)); }
+.hero-copy { padding-bottom: 2rem; }
+.hero-copy > :is(h2, p) { padding-inline: var(--gutter); }
+.hero-loom { height: clamp(190px, 29svh, 280px); margin-bottom: 1.25rem; }
+[data-live] .hero-copy > :is(h2, p) { padding-right: 20%; }
+.hero-copy h2 { font-size: clamp(1.9rem, 4.1vw, 4.4rem); margin-bottom: 0.5em; }
+.hero-copy p { max-width: 38ch; font-size: 1.0625rem; }
+
+/* Weaves ------------------------------------------------------------------ */
+.weaves { padding: 6rem var(--gutter) 4rem; }
+.weaves-title { font-size: clamp(1.25rem, 1.7vw, 1.6rem); line-height: 1.2; letter-spacing: -0.01em; font-stretch: 100%; max-width: 22ch; }
+.weaves li { margin-top: 2.5rem; }
+.weaves h3 { font-size: clamp(2.5rem, 5.6vw, 6rem); line-height: 1; font-weight: 500; font-stretch: 75%; letter-spacing: -0.035em; color: rgb(10 35 41 / 0.62); transition: font-stretch 0.7s var(--ease-silk), color 0.5s; }
+.weaves li[data-active] h3 { font-stretch: 116%; color: var(--color-ink); }
+.weaves button { cursor: pointer; text-align: left; }
+.weaves button:hover { color: var(--color-rani); }
+.weave-detail > div { overflow: hidden; }
+.weave-place { font-weight: 600; padding-top: 0.6rem; }
+.weave-detail p { max-width: 36ch; }
+[data-live] .weaves { position: absolute; inset: auto 0 0; padding: 0 var(--gutter) clamp(1.5rem, 4svh, 3rem); }
+[data-live] .weaves-title { margin-bottom: 0.9rem; }
+[data-live] .weaves li { margin-top: 0; }
+[data-live] .weaves h3 { font-size: clamp(2rem, min(5.6vw, 9.5svh), 6rem); line-height: 1.04; }
+[data-live] .weave-detail { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.7s var(--ease-silk), visibility 0.7s; }
+[data-live] li[data-active] .weave-detail { grid-template-rows: 1fr; visibility: visible; }
+[data-live] .weave-detail p:last-child { padding-bottom: 1rem; }
+
+/* Anatomy ----------------------------------------------------------------- */
+.scene-anatomy { background: var(--color-lake); color: var(--color-mist); }
+.anatomy { position: relative; padding: 6rem var(--gutter) 4rem; }
+.saree-map { width: min(420px, 100%); margin: 1.75rem 0; overflow: visible; }
+.saree-map > * { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.saree-map [data-part] { stroke: none; fill: var(--color-mist); opacity: 0; transition: opacity 0.6s; }
+.saree-map [data-on] { opacity: 0.9; }
+.anatomy-parts li + li { margin-top: 1.5rem; }
+.anatomy-parts h3 { font-size: clamp(1.4rem, 2vw, 2rem); line-height: 1.15; font-weight: 600; }
+.anatomy-parts p { max-width: 42ch; margin-top: 0.35rem; }
+.anatomy-parts button { cursor: pointer; min-height: 44px; }
+[data-live] .scene-anatomy .shade { background: linear-gradient(to bottom, rgb(6 48 58 / 0.6), transparent 18%), linear-gradient(to top, rgb(6 48 58 / 0.92), rgb(6 48 58 / 0.6) 36%, transparent 62%); }
+[data-live] .anatomy { position: absolute; inset: auto 0 0; padding: 0 var(--gutter) clamp(1.5rem, 5svh, 3.5rem); }
+[data-live] .anatomy-parts li + li { margin-top: 0; }
+[data-live] .anatomy-parts li:not([data-active]) p { display: none; }
+[data-live] .anatomy-parts h3 { transition: opacity 0.4s; }
+[data-live] .anatomy-parts li:not([data-active]) h3 { opacity: 0.78; font-weight: 400; }
+
+/* Maker: src/components/maker/maker.css ------------------------------------ */
+
+/* Craft ------------------------------------------------------------------- */
+.scene-craft { background: var(--color-lake); color: var(--color-mist); }
+.craft { padding: 5rem var(--gutter); }
+.craft h2 { max-width: 8ch; margin-bottom: 2.5rem; }
+.craft li + li { margin-top: 1.75rem; }
+.craft h3 { font-size: clamp(1.4rem, 2vw, 2rem); line-height: 1.2; font-weight: 600; }
+.craft li p { max-width: 38ch; margin-top: 0.3rem; }
+[data-live] .craft { position: absolute; inset: auto 0 0; padding: 0 var(--gutter) clamp(1.5rem, 5svh, 3.5rem); }
+[data-live] .craft h2 { margin-bottom: clamp(1rem, 4svh, 2.5rem); }
+[data-live] .craft li + li { margin-top: 0.35rem; }
+[data-live] .craft li:not([data-active]) p { display: none; }
+[data-live] .craft li:not([data-active]) h3 { font-weight: 400; opacity: 0.72; }
+[data-live] .craft h3 { transition: opacity 0.4s; }
+
+/* Try on: a wheel of wound silk stands behind her in the studio, and its threads run to their names. ----- */
+.scene-tryon { background: var(--studio); color: var(--studio-text); transition: background 0.9s, color 0.9s; }
+.tryon { position: relative; }
+.tryon-room { position: relative; height: 62svh; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.tryon-room[data-ready][data-over="ring"] { cursor: grab; }
+.tryon-room[data-ready][data-over="her"] { cursor: pointer; }
+.tryon-room[data-turning] { cursor: grabbing; }
+.tryon-room[data-magnify] { cursor: none; touch-action: none; }
+.tryon-room > img { padding: 8svh 0 2svh; object-fit: contain; object-position: 50% 100%; }
+.tryon-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; }
+[data-ready] > .tryon-canvas { opacity: 1; }
+.tryon-room[data-ready] > img { visibility: hidden; transition: visibility 0s 0.6s; }
+.tryon-tag { position: absolute; left: 14px; top: -44px; padding: 0.3rem 0.7rem 0.2rem; border-radius: 2px; background: var(--color-ink); color: var(--color-mist); font-size: 1rem; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.tryon-tag::first-letter, .reel > span::first-letter { text-transform: uppercase; }
+.tryon-tag[data-shown] { opacity: 1; }
+.tryon-panel { padding: 1.5rem var(--gutter) 3rem; }
+.tryon-panel h2 { font-size: clamp(1.6rem, 2.3vw, 2.2rem); }
+.tryon-how { max-width: 34ch; margin-top: 0.4rem; text-wrap: pretty; }
+.tryon-choice { margin-top: 1.25rem; }
+.thread-line { position: relative; margin: 0 0 0.9rem; border-radius: 2px; }
+.thread-line:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 6px; }
+.thread-line > p { display: flex; align-items: baseline; gap: 0.35em; padding-bottom: 0.1rem; border-bottom: 3px solid var(--dye); font-size: clamp(2.1rem, 3.1vw, 3.4rem); line-height: 1.08; font-weight: 500; font-stretch: 112%; letter-spacing: -0.03em; white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none; transition: border-color 0.6s; }
+.thread-line small { font-size: 1.0625rem; font-weight: 400; font-stretch: 100%; letter-spacing: 0; }
+.reel { display: inline-block; overflow: hidden; }
+.reel > span { display: inline-block; }
+[data-live] .reel > span { animation: reel-in 0.55s var(--ease-silk); }
+@keyframes reel-in { from { transform: translateY(100%) rotate(4deg); } }
+.thread-options { display: flex; gap: 0.4rem; margin-top: 0.6rem; }
+.thread-options label { position: relative; flex: 0 1 44px; aspect-ratio: 1; border-radius: 2px; }
+.thread-options label:has(:checked) { box-shadow: 0 0 0 2px var(--studio), 0 0 0 4px currentColor; }
+.thread-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+/* Once the wheel turns, it is the swatches; these stay for the keyboard and screen readers. */
+[data-ready] .thread-options { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.tryon-scrap { width: 160px; aspect-ratio: 4 / 5; margin-top: 1.25rem; background-size: cover; }
+.tryon-buy { display: flex; align-items: center; gap: 1.5rem; margin-top: 1.6rem; }
+.tryon-buy .button { min-width: 11rem; background: var(--studio-text); color: var(--studio); transition: background 0.3s, color 0.3s, transform 0.2s var(--ease-silk); }
+.tryon-buy .button:hover { background: var(--color-rani); color: var(--color-mist); }
+.tryon-buy .button:active, .tryon-tools button:active { transform: scale(0.96); }
+.tryon-buy p { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tryon-tools { display: flex; flex-wrap: wrap; gap: 0.25rem clamp(0.75rem, 1.6vw, 1.5rem); margin-top: 0.9rem; font-size: clamp(1rem, 1.25vw, 1.125rem); }
+.tryon-tools button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; font-weight: 600; cursor: pointer; transition: transform 0.2s var(--ease-silk); }
+.tryon-tools svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease-silk); }
+.tryon-tools button:hover svg { transform: rotate(-12deg) scale(1.12); }
+.tryon-tools [aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+.tryon-note { max-width: 44ch; margin-top: 0.9rem; font-size: 0.9375rem; text-wrap: pretty; }
+.strands { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.strands path { fill: none; stroke-linecap: round; }
+.strand-silk { stroke-width: 6; transition: stroke 0.7s; }
+.strand-shine { stroke: #fff; stroke-opacity: 0.38; stroke-width: 1.6; transform: translateY(-1.2px); }
+.strand-shadow { stroke: rgb(60 8 30 / 0.18); stroke-width: 6; transform: translate(2px, 6px); }
+
+/* The bag hangs left of the curtain here, so it takes the wall's text colour and not the curtain's. */
+:root[data-tone-middle="studio"] .bag-open { color: var(--tone-middle); }
+
+/* Bag --------------------------------------------------------------------- */
+.bag-open { position: relative; display: grid; place-items: center; width: 48px; height: 48px; margin-left: auto; cursor: pointer; }
+.bag-open svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.bag-count { position: absolute; top: 3px; right: 1px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--color-rani); color: #fff; font-size: 0.8125rem; line-height: 20px; font-weight: 600; text-align: center; animation: count-in 0.45s var(--ease-silk); }
+@keyframes count-in { from { transform: scale(0) rotate(-40deg); } }
+:root[data-bagging] .header { transform: none; }
+.bag { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; }
+.bag::backdrop { background: rgb(6 48 58 / 0.62); }
+.bag-sheet { position: absolute; inset: 0 0 0 auto; display: flex; flex-direction: column; width: min(30rem, 100%); overflow-y: auto; overscroll-behavior: contain; padding: 1.5rem clamp(1.25rem, 3vw, 2.25rem) 2rem; background: var(--color-mist); color: var(--color-ink); }
+.bag[open] .bag-sheet { animation: bag-in 0.6s var(--ease-silk); }
+.bag[open]::backdrop { animation: bag-dim 0.4s; }
+@keyframes bag-in { from { transform: translateX(100%); } }
+@keyframes bag-dim { from { opacity: 0; } }
+.bag-sheet header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.bag-sheet h2 { font-size: 2.25rem; }
+.bag-close { min-height: 48px; font-weight: 600; cursor: pointer; }
+.bag-close:hover, .bag-remove:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.bag-empty { max-width: 28ch; font-size: 1.125rem; }
+.bag-line { display: flex; gap: 1.1rem; }
+.bag-line + .bag-line { margin-top: 1.5rem; }
+.bag-scrap { flex: none; width: 112px; height: 140px; background-size: cover; }
+.bag-line h3 { font-size: 1.2rem; line-height: 1.2; font-weight: 600; }
+.bag-quantity { display: flex; align-items: center; margin-top: 0.75rem; }
+.bag-quantity button { display: grid; place-items: center; width: 44px; height: 44px; border: 1.5px solid rgb(10 35 41 / 0.55); font-size: 1.25rem; cursor: pointer; }
+.bag-quantity button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+.bag-quantity output { width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
+.bag-quantity .bag-remove { width: auto; margin-left: 0.6rem; padding: 0 0.4rem; border: 0; font-size: 1rem; }
+.bag-total { margin-top: auto; padding-top: 2rem; }
+.bag-total p:first-child { display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.bag-total .button { width: 100%; background: var(--color-rani); color: var(--color-mist); }
+.bag-total .button:hover { background: var(--color-lake); }
+.bag-total [role="status"] { min-height: 3em; margin-top: 0.75rem; }
+
+/* Finale ------------------------------------------------------------------ */
+.scene-finale { background: var(--color-lake); color: var(--color-mist); }
+/* It ends in a pool of light, where the last silk hangs. */
+[data-live] .scene-finale { background: radial-gradient(62vw 58svh at 50% calc(100% - 62svh), #0c5462, transparent), linear-gradient(var(--studio), var(--color-lake) 90svh); }
+.footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 3rem; padding: 1.5rem var(--gutter) 2.25rem; }
+.footer-row ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; }
+.footer-row a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-row a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.footer-row p { display: flex; align-items: center; gap: 0.6rem; }
+
+@media (min-width: 768px) {
+  .header-links { display: flex; }
+  .hero-title { display: grid; grid-template-columns: 1fr auto auto; align-items: end; column-gap: 3rem; }
+  .colourways { margin-top: 0; }
+  .colourways label { flex: none; width: 46px; }
+  .hero-title h1 { grid-column: 1 / -1; }
+  .hero-title .button { margin-top: 0; }
+  .hero-photo { position: absolute; inset: 0 16% 0 36%; height: auto; }
+  .hero-copy > :is(h2, p), [data-live] .hero-copy > :is(h2, p) { padding-right: 0; }
+  .hero-copy { position: absolute; inset: 0 64% 0 0; display: flex; flex-direction: column; padding: 0 0 clamp(2rem, 6svh, 4rem); }
+  .hero-loom { flex: 1; height: auto; min-height: 0; margin-bottom: clamp(1.25rem, 4svh, 2.5rem); }
+  .hero-copy p { font-size: 1.1875rem; }
+  [data-live] .weaves { width: 44%; }
+  [data-live] .weave-detail p:last-child { min-height: 5.5em; }
+  [data-live] .scene-anatomy .shade { background: linear-gradient(to bottom, rgb(6 48 58 / 0.6), transparent 18%), linear-gradient(to right, rgb(6 48 58 / 0.9), rgb(6 48 58 / 0.6) 28%, transparent 52%); }
+  .weaves ul { max-width: 100%; }
+  .scene-tryon { display: grid; }
+  .scene-tryon > * { grid-area: 1 / 1; }
+  .tryon { position: relative; z-index: 1; height: 100%; pointer-events: none; }
+  .tryon-panel { pointer-events: auto; }
+  .scene-tryon .scene-front { z-index: 20; pointer-events: none; }
+  .tryon-room { height: 100svh; min-height: 640px; }
+  .tryon-room > img { padding: 11svh 0 3svh; object-position: 27% 100%; }
+  .tryon-panel { position: absolute; left: 60%; top: 53%; width: min(28vw, 33rem); padding: 0; transform: translateY(-50%); }
+  /* The strands of silk take over from the plain underline. */
+  .tryon-choice { margin-top: clamp(1.25rem, 4svh, 2.5rem); }
+  .thread-line { margin-bottom: clamp(0.8rem, 2.4svh, 1.5rem); }
+  [data-ready] .thread-line > p { border-color: transparent; }
+  .tryon:not([data-ready]) .strands { display: none; }
+  /* The curtain falls into shadow with the rest of the room. */
+  .tryon::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, transparent 90.5%, rgb(14 5 18 / 0.82) 93%); opacity: 0; transition: opacity 0.9s; pointer-events: none; }
+  .tryon[data-lamp]::before { opacity: 1; }
+  [data-live] .scene-tryon { height: 170svh; }
+}
+/* Phones: the silk hangs in the top half, so text keeps to the lower half. */
+@media (max-width: 767px) {
+  .hero-copy p { font-size: 1rem; }
+  .hero-still { background-image: var(--still-tall); }
+  [data-live] .scene-anatomy .shade { background: linear-gradient(to bottom, rgb(6 48 58 / 0.6), transparent 16%), linear-gradient(to top, rgb(6 48 58 / 0.97) 42%, rgb(6 48 58 / 0.8) 56%, transparent 74%); }
+  [data-live] .craft h2 { font-size: 2.1rem; }
+  [data-live] .weaves h3 { font-size: clamp(1.75rem, 5svh, 2.6rem); }
+}
+@media (max-width: 767px) and (max-height: 700px) {
+  .hero-title h1 { font-size: 3rem; }
+  .hero-title .button { margin-top: 1rem; }
+  [data-live] .weaves-title { max-width: none; font-size: 1rem; }
+  [data-live] :is(.anatomy, .craft) h2 { max-width: none; font-size: 1.5rem; }
+  [data-live] .saree-map { width: 60%; margin: 0.75rem 0; }
+  [data-live] .anatomy-parts button { min-height: 34px; }
+  [data-live] :is(.weave-detail, .anatomy-parts, .craft li) p { font-size: 0.9375rem; line-height: 1.4; }
+  .hero-photo { height: 42svh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+@media (max-width: 767px) {
+  :root[data-tone-start="studio"] .header { background: linear-gradient(var(--studio) 55%, transparent); }
+  /* Taller than a phone, so it scrolls instead of being pinned. */
+  .scene-tryon, [data-live] .scene-tryon { display: flex; flex-direction: column-reverse; }
+  [data-live] .scene-tryon :is(.scene-front, .scene-back) { position: relative; height: auto; }
+}
+/* Graphics lost mid-visit, when the panel is pinned to the screen, or a short laptop without WebGL: the piece of cloth stands beside the panel, where the rings would be. */
+@media (min-width: 768px) {
+  [data-live] .tryon-scrap { position: absolute; right: calc(100% + 1.5rem); top: 7rem; width: 110px; margin: 0; }
+}
+@media (min-width: 768px) and (max-height: 800px) {
+  .tryon-scrap { position: absolute; right: calc(100% + 1.5rem); top: 7rem; width: 110px; margin: 0; }
+  .scene-tryon:has(.tryon-scrap) .tryon-room { min-height: 800px; }
+}
